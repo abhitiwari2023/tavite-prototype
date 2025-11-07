@@ -1,0 +1,2202 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tavite College App</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS Variables (Theme) --- */
+        :root {
+            --font-family: 'Poppins', sans-serif;
+            
+            /* Brand Colors */
+            --brand-primary: #1E88E5; /* Tavite Blue */
+            --brand-accent: #00C853; /* Green */
+            --brand-danger: #E53935;
+            
+            /* Light Theme */
+            --bg-primary-light: #F7F9FC;
+            --bg-secondary-light: #FFFFFF;
+            --bg-tertiary-light: #EDF2F7;
+            --text-primary-light: #1A202C;
+            --text-secondary-light: #4A5568;
+            --text-on-brand-light: #FFFFFF;
+            --border-light: #E2E8F0;
+            --shadow-color-light: rgba(0, 0, 0, 0.05);
+
+            /* Dark Theme */
+            --bg-primary-dark: #1A202C;
+            --bg-secondary-dark: #2D3748;
+            --bg-tertiary-dark: #262E3D;
+            --text-primary-dark: #F7FAFC;
+            --text-secondary-dark: #A0AEC0;
+            --text-on-brand-dark: #FFFFFF;
+            --border-dark: #4A5568;
+            --shadow-color-dark: rgba(0, 0, 0, 0.2);
+
+            /* Mapped Variables */
+            --bg-primary: var(--bg-primary-light);
+            --bg-secondary: var(--bg-secondary-light);
+            --bg-tertiary: var(--bg-tertiary-light);
+            --text-primary: var(--text-primary-light);
+            --text-secondary: var(--text-secondary-light);
+            --text-on-brand: var(--text-on-brand-light);
+            --border: var(--border-light);
+            --shadow-color: var(--shadow-color-light);
+            
+            /* Sizing & Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 999px;
+            --shadow-sm: 0 1px 3px 0 var(--shadow-color), 0 1px 2px 0 var(--shadow-color);
+            --shadow-md: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -1px var(--shadow-color);
+            --shadow-lg: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -2px var(--shadow-color);
+        }
+        
+        body.dark-theme {
+            --bg-primary: var(--bg-primary-dark);
+            --bg-secondary: var(--bg-secondary-dark);
+            --bg-tertiary: var(--bg-tertiary-dark);
+            --text-primary: var(--text-primary-dark);
+            --text-secondary: var(--text-secondary-dark);
+            --text-on-brand: var(--text-on-brand-dark);
+            --border: var(--border-dark);
+            --shadow-color: var(--shadow-color-dark);
+        }
+
+        /* --- Base & Layout --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: var(--font-family);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px; /* Updated base font size */
+            line-height: 1.5;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        h1 { font-size: 24px; }
+        h2 { font-size: 18px; }
+        h3 { font-size: 16px; }
+
+        #app-container {
+            max-width: 500px; /* Mobile-first, capped width */
+            width: 100%;
+            height: 100%;
+            margin: 0 auto;
+            position: relative;
+            background-color: var(--bg-primary);
+            box-shadow: 0 0 30px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Splash Screen --- */
+        #splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--brand-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: opacity 0.5s ease;
+        }
+        #splash-screen img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-lg);
+            background-color: rgba(255,255,255,0.2);
+            padding: 10px;
+        }
+        #splash-screen h1 {
+            color: var(--text-on-brand);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        /* --- NEW: Onboarding Styles --- */
+        #onboarding-screen {
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            background-color: var(--bg-primary); 
+            z-index: 180; 
+            display: none; 
+            flex-direction: column; 
+            overflow: hidden;
+            /* Animation to slide in */
+            transform: translateX(100%);
+            transition: transform 0.4s ease;
+        }
+        #onboarding-screen.active {
+            display: flex;
+            transform: translateX(0);
+        }
+        .onboarding-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--border);
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            cursor: pointer;
+        }
+        .onboarding-dot.active {
+            background-color: var(--brand-primary);
+            transform: scale(1.2);
+        }
+
+        /* --- Login Screen (as modal) --- */
+        #login-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-primary);
+            z-index: 150;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        #login-screen.active {
+            display: flex;
+            transform: translateY(0);
+        }
+        #login-screen h2 {
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+        }
+        #login-screen p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .form-label {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            color: var(--text-secondary);
+            background-color: var(--bg-secondary);
+            padding: 0 4px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.2);
+        }
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: -10px;
+            font-size: 0.75rem;
+            color: var(--brand-primary);
+        }
+
+        /* --- Main App Modules --- */
+        .app-module {
+            width: 100%;
+            height: 100%;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            position: relative;
+            background-color: var(--bg-primary);
+        }
+        .app-module.active {
+            display: flex;
+        }
+
+        /* === NAV-ITEM (SHARED) === */
+        .nav-item {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px 0;
+            gap: 4px;
+            color: var(--text-secondary);
+            transition: color 0.2s ease;
+        }
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+            transition: fill 0.2s ease, transform 0.2s ease;
+        }
+        .nav-item .nav-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .nav-item.active {
+            color: var(--brand-primary);
+        }
+        .nav-item.active svg {
+            fill: var(--brand-primary);
+            transform: scale(1.1);
+        }
+        
+        /* === 1. VISITOR MODULE === */
+        #visitor-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--brand-primary);
+        }
+        .header-logo img {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-tertiary);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        #visitor-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            /* Add padding-bottom to avoid nav overlap */
+            padding-bottom: 90px; /* Increased padding */
+        }
+        .visitor-screen {
+            display: none; /* All screens hidden by default */
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .visitor-screen.active {
+            display: block;
+        }
+        
+        #visitor-bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--bg-secondary);
+            box-shadow: 0 -2px 10px var(--shadow-color);
+            padding: 8px 0;
+            flex-shrink: 0;
+            z-index: 60;
+            /* Positioned at bottom - MODIFIED */
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            width: auto;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border);
+        }
+        
+        /* Visitor Home */
+        #visitor-home-screen .hero {
+            text-align: center;
+            padding: 24px 0;
+        }
+        #visitor-home-screen .hero img {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-tertiary);
+        }
+        #visitor-home-screen .hero h1 {
+            font-size: 1.75rem;
+            color: var(--brand-primary);
+            margin-bottom: 4px;
+        }
+        #visitor-home-screen .hero p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        
+        /* --- Image Scroller --- */
+        .image-scroller {
+            width: 100%;
+            height: 200px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: relative;
+            background-color: var(--bg-tertiary);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+        }
+        .scroller-wrapper {
+            display: flex;
+            width: 400%; /* 4 images */
+            height: 100%;
+            animation: scroll 20s linear infinite;
+        }
+        .scroller-slide {
+            width: 25%; /* 100% / 4 images */
+            height: 100%;
+            flex-shrink: 0;
+        }
+        .scroller-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0%); }
+            20% { transform: translateX(0%); } /* Pause on image 1 */
+            25% { transform: translateX(-25%); } /* Slide to image 2 */
+            45% { transform: translateX(-25%); } /* Pause on image 2 */
+            50% { transform: translateX(-50%); } /* Slide to image 3 */
+            70% { transform: translateX(-50%); } /* Pause on image 3 */
+            75% { transform: translateX(-75%); } /* Slide to image 4 */
+            95% { transform: translateX(-75%); } /* Pause on image 4 */
+            100% { transform: translateX(0%); } /* Back to start (loops) */
+        }
+        /* --- END: Image Scroller --- */
+
+        .about-section {
+            background-color: var(--bg-secondary);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .about-section h2 {
+            margin-bottom: 12px;
+        }
+        .about-section p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        
+        /* --- Quick Links Grid --- */
+        .quick-links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .quick-link-card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .quick-link-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .quick-link-card svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--brand-primary);
+        }
+        .quick-link-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        /* --- END: Quick Links Grid --- */
+        
+        /* Visitor Courses */
+        .course-card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 16px; /* Added margin for spacing */
+        }
+        .course-card h3 {
+            color: var(--brand-primary);
+            margin-bottom: 12px;
+        }
+        .course-info {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .course-info div {
+            text-align: center;
+        }
+        .course-info .info-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+        .course-info .info-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Visitor Faculty */
+        .faculty-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .faculty-card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+        }
+        .faculty-card .faculty-pic {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: var(--bg-tertiary);
+            margin: 0 auto 12px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .faculty-card .faculty-pic svg {
+            width: 36px;
+            height: 36px;
+            fill: var(--text-secondary);
+        }
+        .faculty-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .faculty-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Visitor Contact */
+        .contact-info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: var(--bg-secondary);
+            padding: 16px;
+            border-radius: var(--radius-md);
+        }
+        .contact-info-item svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--brand-primary);
+            flex-shrink: 0;
+        }
+        .contact-info-item p {
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+        .map-placeholder {
+            width: 100%;
+            height: 150px;
+            background-color: var(--bg-tertiary);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 24px;
+        }
+
+        /* === 2. STUDENT MODULE === */
+        #student-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        #student-header .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        #student-content {
+            flex-grow: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            /* Add padding-bottom to avoid nav overlap */
+            padding-bottom: 90px; /* Increased padding */
+        }
+        .student-screen {
+            display: none; /* All screens hidden by default */
+            padding: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .student-screen.active {
+            display: block;
+        }
+        
+        #student-bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background-color: var(--bg-secondary);
+            box-shadow: 0 -2px 10px var(--shadow-color);
+            padding: 8px 0;
+            flex-shrink: 0;
+            z-index: 60;
+            /* Positioned at bottom - MODIFIED */
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            width: auto;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border);
+        }
+        
+        /* Student Dashboard */
+        #dashboard-screen .greeting {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        #dashboard-screen .greeting strong {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .dashboard-card {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        .dashboard-card.full-width {
+            grid-column: 1 / -1;
+        }
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .card-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-on-brand);
+        }
+        .dashboard-card .card-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .dashboard-card .card-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .dashboard-card .card-value.small {
+            font-size: 1rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+        
+        /* Page Title (Student) */
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* --- Data Lists (Timetable, Assignments, etc.) --- */
+        .data-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: var(--bg-secondary);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+        .list-item:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .list-item-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-on-brand);
+        }
+        .list-item-content {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .list-item-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .list-item-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .list-item-action {
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+        
+        /* Status Badge (Assignments) */
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+        }
+        .status-badge.pending {
+            background-color: rgba(229, 57, 53, 0.1);
+            color: var(--brand-danger);
+        }
+        .status-badge.submitted {
+            background-color: rgba(0, 200, 83, 0.1);
+            color: var(--brand-accent);
+        }
+        
+        /* Attendance Toggle */
+        .attendance-toggle {
+            display: flex;
+            gap: 8px;
+        }
+        .toggle-btn {
+            border: 1px solid var(--border);
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .toggle-btn.present.active {
+            background-color: var(--brand-accent);
+            color: var(--text-on-brand);
+            border-color: var(--brand-accent);
+        }
+        .toggle-btn.absent.active {
+            background-color: var(--brand-danger);
+            color: var(--text-on-brand);
+            border-color: var(--brand-danger);
+        }
+        
+        /* Notifications Dismiss */
+        .dismiss-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dismiss-btn:hover {
+            background-color: var(--bg-tertiary);
+        }
+        .dismiss-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text-secondary);
+        }
+
+        /* --- Student Profile Screen --- */
+        #profile-screen {
+            text-align: center;
+        }
+        .profile-pic {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--bg-tertiary);
+            border: 4px solid var(--bg-secondary);
+            box-shadow: var(--shadow-md);
+            margin: 20px auto 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .profile-pic svg {
+            width: 60px;
+            height: 60px;
+            fill: var(--text-secondary);
+        }
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+        .profile-course {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+        .profile-info-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+            text-align: left;
+        }
+        .profile-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-md);
+        }
+        .profile-info-item .label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .profile-info-item .value {
+            font-size: 1rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .btn-primary {
+            background-color: var(--brand-primary);
+            color: var(--text-on-brand);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-primary:hover {
+            background-color: #1976D2; /* Darker blue */
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background-color: var(--border);
+        }
+        .btn-danger {
+            background-color: var(--brand-danger);
+            color: var(--text-on-brand);
+        }
+        .btn-danger:hover {
+            background-color: #D32F2F;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        /* --- Theme Toggle Switch --- */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+        }
+        .theme-switch {
+            display: inline-block;
+            height: 24px;
+            position: relative;
+            width: 44px;
+        }
+        .theme-switch input {
+            display:none;
+        }
+        .slider {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+            border-radius: var(--radius-full);
+        }
+        .slider:before {
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-sm);
+            bottom: 2px;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            position: absolute;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: var(--brand-primary);
+            border-color: var(--brand-primary);
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+
+        /* --- Floating Action Button (FAB) --- */
+        #fab {
+            position: absolute;
+            bottom: 80px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background-color: var(--brand-primary); /* Changed to primary */
+            border: none;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            color: var(--text-on-brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 50;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        #fab:hover {
+            background-color: #1976D2;
+            transform: scale(1.05);
+        }
+        #fab svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-on-brand);
+        }
+        #fab.hidden {
+            transform: scale(0);
+        }
+
+        /* --- Modals --- */
+        #modal-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            display: none; /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #modal-container.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal {
+            background-color: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #modal-container.active .modal {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .modal-close-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-secondary);
+        }
+        .modal-content {
+            margin-bottom: 24px;
+        }
+        
+        /* Specific Modal Content */
+        #timetable-modal-details .detail-item {
+            margin-bottom: 12px;
+        }
+        #timetable-modal-details .detail-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+        #timetable-modal-details .detail-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        #note-modal textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            resize: none;
+            outline: none;
+        }
+        #note-modal textarea:focus {
+            border-color: var(--brand-primary);
+        }
+        
+        #upload-modal p {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+
+        <div id="splash-screen">
+            <img src="logo.png" alt="Tavite College Logo">
+            <h1>Tavite College</h1>
+        </div>
+
+        <div id="onboarding-screen">
+            <button class="btn btn-secondary btn-sm" id="skip-onboarding-btn" style="position: absolute; top: 20px; right: 20px; width: auto; z-index: 10; padding: 8px 16px;">Skip</button>
+
+            <div id="onboarding-carousel" style="display: flex; height: 100%; width: 300%; transition: transform 0.4s ease-out;">
+                <div class="onboarding-slide" style="width: 33.33%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="var(--brand-primary)" style="margin-bottom: 24px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-11v2h2V9h-2zm0 4v4h2v-4h-2z"></path></svg>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 12px; text-align: center;">Welcome to Tavite App! 👋</h2>
+                    <p style="text-align: center; color: var(--text-secondary);">Your pocket-sized portal for courses, faculty, and student life at Tavite College.</p>
+                </div>
+
+                <div class="onboarding-slide" style="width: 33.33%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="var(--brand-accent)" style="margin-bottom: 24px;"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0-18v4h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"></path></svg>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 12px; text-align: center;">Manage Your Studies</h2>
+                    <p style="text-align: center; color: var(--text-secondary);">As a student, track attendance, submit assignments, and view your timetable seamlessly.</p>
+                </div>
+
+                <div class="onboarding-slide" style="width: 33.33%; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="#FFA726" style="margin-bottom: 24px;"><path d="M12 12c-2.76 0-5 2.24-5 5h10c0-2.76-2.24-5-5-5zm0-8c2.21 0 4 1.79 4 4s-1.79 4-4 4-4-1.79-4-4 1.79-4 4-4zM2 17h4v2H2zm16 0h4v2h-4z"></path></svg>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 12px; text-align: center;">Future Educators</h2>
+                    <p style="text-align: center; color: var(--text-secondary);">Explore our full course catalog and meet our expert faculty through the Visitor section.</p>
+                </div>
+            </div>
+
+            <div style="padding: 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+                <div id="onboarding-dots" style="display: flex; gap: 8px;">
+                    </div>
+                <button class="btn btn-primary btn-sm" id="next-onboarding-btn" style="width: auto; padding: 12px 24px;">Next</button>
+            </div>
+        </div>
+
+        <div id="login-screen">
+            <button class="btn-secondary modal-close-btn" style="position: absolute; top: 20px; left: 20px; width: auto; padding: 8px;" id="guest-btn" aria-label="Continue as Guest">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+            </button>
+            <h2 style="text-align: center;">Student Login</h2>
+            <p style="text-align: center;">Access your dashboard.</p>
+            
+            <div class="form-group">
+                <input type="email" id="email" class="form-input" placeholder=" " value="student@tavite.edu">
+                <label for="email" class="form-label">Email Address</label>
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" class="form-input" placeholder=" " value="password123">
+                <label for="password" class="form-label">Password</label>
+            </div>
+            
+            <button class="btn btn-primary" id="login-btn" aria-label="Login to account">Login</button>
+        </div>
+
+        <div id="visitor-module" class="app-module">
+            <header id="visitor-header">
+                <div class="header-logo">
+                    <img src="logo.png" alt="Tavite College Logo">
+                    <span>Tavite College</span>
+                </div>
+                <div class="header-actions">
+                    <div class="theme-switch-wrapper">
+                        <label class="theme-switch" for="theme-checkbox-visitor" aria-label="Toggle dark mode">
+                            <input type="checkbox" id="theme-checkbox-visitor" />
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <button class="btn btn-primary btn-sm" id="visitor-login-btn" aria-label="Login as Student">Login</button>
+                </div>
+            </header>
+
+            <main id="visitor-content">
+                <div class="visitor-screen active" id="visitor-home-screen">
+                    
+                    <div class="image-scroller">
+                        <div class="scroller-wrapper">
+                            <div class="scroller-slide">
+                                <img src="https://placehold.co/500x300/1E88E5/FFFFFF?text=Welcome+to+Tavite" alt="Welcome to Tavite College">
+                            </div>
+                            <div class="scroller-slide">
+                                <img src="https://placehold.co/500x300/00C853/FFFFFF?text=Our+Campus" alt="Tavite College Campus">
+                            </div>
+                            <div class="scroller-slide">
+                                <img src="https://placehold.co/500x300/FFA726/FFFFFF?text=Expert+Faculty" alt="Tavite College Faculty">
+                            </div>
+                            <div class="scroller-slide">
+                                <img src="https://placehold.co/500x300/E53935/FFFFFF?text=Apply+Now" alt="Apply to Tavite College">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero" style="padding: 0 0 24px 0;">
+                        <h1 style="font-size: 1.5rem;">Tavite B.Ed. College</h1>
+                        <p style="font-size: 0.9rem; margin-bottom: 0;">Katni (M.P.) - Quality Education</p>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>About the College</h2>
+                        <p>Tavite B.Ed. Training College, Katni, is a premier institution dedicated to developing high-quality educators. We aim to inculcate human values, professional ethics, and a passion for lifelong learning in our future teachers.</p>
+                    </div>
+                    
+                    <div class="quick-links-grid">
+                        <div class="quick-link-card" data-target="courses-screen">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L23 9L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 12.55L12 17L19 12.55" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                            <h3>Courses</h3>
+                        </div>
+                        <div class="quick-link-card" data-target="faculty-screen">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"></path></svg>
+                            <h3>Faculty</h3>
+                        </div>
+                        <div class="quick-link-card" data-target="about-screen">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>
+                            <h3>About Us</h3>
+                        </div>
+                        <div class="quick-link-card" data-target="contact-screen">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.27 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.24.2 2.45.57 3.57.1.35.01.75-.27 1.02l-2.2 2.2z"></path></svg>
+                            <h3>Contact</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="visitor-screen" id="courses-screen">
+                    <h1>Courses Offered</h1>
+                    <div class="data-list" style="margin-top: 20px;" id="courses-list">
+                        </div>
+                </div>
+
+                <div class="visitor-screen" id="about-screen">
+                    <h1>About Tavite College</h1>
+                    
+                    <div class="about-section" style="margin-top: 20px;">
+                        <h2>General Information</h2>
+                        <p>Tavite B.Ed. Training College, established in [Year], is a leading institution in Katni (M.P.) dedicated to nurturing the next generation of educators. We are affiliated with [Affiliating University] and recognized by the NCTE.</p>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>History</h2>
+                        <p>Founded by [Founder's Name], the college was started with the vision to provide high-quality teacher training to the region. Over the years, we have grown into a premier center for educational excellence.</p>
+                    </div>
+                    
+                    <div class="about-section">
+                        <h2>Mission & Objectives</h2>
+                        <p>Our mission is to inculcate human values, professional ethics, and a passion for lifelong learning in our future teachers. We aim to equip them with the knowledge and skills to excel in the dynamic field of education.</p>
+                    </div>
+
+                    <div class="about-section">
+                        <h2>Management</h2>
+                        <p>The college is managed by the [Management Body Name], a team of dedicated professionals committed to upholding the highest standards of academic and administrative quality.</p>
+                    </div>
+                </div>
+                
+                <div class="visitor-screen" id="faculty-screen">
+                    <h1>Our Faculty</h1>
+                    <div class="faculty-grid" style="margin-top: 20px;" id="faculty-list">
+                        </div>
+                </div>
+                
+                <div class="visitor-screen" id="contact-screen">
+                    <h1>Contact Us</h1>
+                    
+                    <div class="contact-info-list" style="margin-top: 20px;">
+                        <div class="contact-info-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"></path></svg>
+                            <p><strong>Tavite B.Ed. Training College</strong><br>Katni, Madhya Pradesh, 483501</p>
+                        </div>
+                        <div class="contact-info-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.27 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.24.2 2.45.57 3.57.1.35.01.75-.27 1.02l-2.2 2.2z"></path></svg>
+                            <p>+91-XXXXX-XXXXX</p>
+                        </div>
+                        <div class="contact-info-item">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path></svg>
+                            <p>info@tavitebedcollege.org</p>
+                        </div>
+                    </div>
+                    
+                    <div class="map-placeholder">
+                        [ Map Placeholder ]
+                    </div>
+                    
+                    <div class="visitor-nav-grid" style="display: grid; grid-template-columns: 1fr; gap: 12px;">
+                        <button class="btn btn-secondary" aria-label="Simulate Call">Call Now</button>
+                        <button class="btn btn-secondary" aria-label="Simulate Send Email">Send Email</button>
+                    </div>
+                </div>
+            </main>
+
+            <nav id="visitor-bottom-nav">
+                <button class="nav-item active" data-target="visitor-home-screen" aria-label="Home">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" data-target="courses-screen" aria-label="Courses">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3L1 9L12 15L23 9L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M5 12.55L12 17L19 12.55" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    <span class="nav-label">Courses</span>
+                </button>
+                <button class="nav-item" data-target="about-screen" aria-label="About">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>
+                    <span class="nav-label">About</span>
+                </button>
+                <button class="nav-item" data-target="faculty-screen" aria-label="Faculty">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"></path></svg>
+                    <span class="nav-label">Faculty</span>
+                </button>
+                <button class="nav-item" data-target="contact-screen" aria-label="Contact">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.27 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.24.2 2.45.57 3.57.1.35.01.75-.27 1.02l-2.2 2.2z"></path></svg>
+                    <span class="nav-label">Contact</span>
+                </button>
+            </nav>
+        </div>
+
+        <div id="student-module" class="app-module">
+            <header id="student-header">
+                <div class="header-logo">
+                    <img src="logo.png" alt="Tavite College Logo">
+                </div>
+                <div class="header-title" id="student-header-title">Dashboard</div>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="theme-checkbox-student" aria-label="Toggle dark mode">
+                        <input type="checkbox" id="theme-checkbox-student" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </header>
+
+            <main id="student-content">
+                <div class="student-screen active" id="dashboard-screen" data-title="Dashboard">
+                    <div class="greeting">Hello, <strong>Bharat Kumar</strong></div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card" data-target="attendance-screen">
+                            <div class="card-icon" style="background-color: var(--brand-accent);">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1.5-5.5l-2.09-2.09L7 11.01l3.5 3.5 5.5-5.5-1.41-1.41L10.5 12.09z"></path></svg>
+                            </div>
+                            <div class="card-title">Attendance</div>
+                            <div class="card-value" id="dashboard-attendance">92%</div>
+                        </div>
+                        
+                        <div class="dashboard-card" data-target="assignments-screen">
+                            <div class="card-icon" style="background-color: #FFA726;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 14H8v-2h8v2zm-2-4H8v-2h8v2zm2-4H8V6h8v2z"></path></svg>
+                            </div>
+                            <div class="card-title">Assignments</div>
+                            <div class="card-value" id="dashboard-assignments">3</div>
+                        </div>
+
+                        <div class="dashboard-card full-width" data-target="timetable-screen">
+                            <div class="card-icon" style="background-color: #AB47BC;">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7v-5z"></path></svg>
+                            </div>
+                            <div class="card-title">Today's Timetable</div>
+                            <div class="card-value small" id="dashboard-timetable">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-screen" id="timetable-screen" data-title="Timetable">
+                    <div class="page-title">Today's Schedule</div>
+                    <div class="data-list" id="timetable-list">
+                        </div>
+                </div>
+
+                <div class="student-screen" id="assignments-screen" data-title="Assignments">
+                    <div class="page-title">Pending Assignments</div>
+                    <div class="data-list" id="assignments-list">
+                        </div>
+                </div>
+                
+                <div class="student-screen" id="attendance-screen" data-title="Attendance">
+                    <div class="page-title">Mark Attendance</div>
+                    <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 0.9rem;">Changes are saved automatically.</p>
+                    <div class="data-list" id="attendance-list">
+                        </div>
+                </div>
+
+                <div class="student-screen" id="notifications-screen" data-title="Notifications">
+                    <div class="page-title">Notifications</div>
+                    <div class="data-list" id="notifications-list">
+                        </div>
+                </div>
+                
+                <div class="student-screen" id="profile-screen" data-title="Profile">
+                    <div class="profile-pic">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+                    </div>
+                    <div class="profile-name">Alex Johnson</div>
+                    <div class="profile-course">B.Ed - Bachelor of Education</div>
+                    
+                    <div class="profile-info-list">
+                        <div class="profile-info-item">
+                            <span class="label">Roll Number</span>
+                            <span class="value">BED-1024</span>
+                        </div>
+                        <div class="profile-info-item">
+                            <span class="label">Semester</span>
+                            <span class="value">4th</span>
+                        </div>
+                        <div class="profile-info-item">
+                            <span class="label">Email</span>
+                            <span class="value">student@tavite.edu</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-danger" id="logout-btn" aria-label="Logout from account">Logout</button>
+                </div>
+            </main>
+
+            <button id="fab" class="btn" aria-label="Add new note">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"></path></svg>
+            </button>
+
+            <nav id="student-bottom-nav">
+                <button class="nav-item active" data-target="dashboard-screen" aria-label="Home">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item" data-target="timetable-screen" aria-label="Timetable">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7v-5z"></path></svg>
+                    <span class="nav-label">Timetable</span>
+                </button>
+                <button class="nav-item" data-target="assignments-screen" aria-label="Assignments">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 14H8v-2h8v2zm-2-4H8v-2h8v2zm2-4H8V6h8v2z"></path></svg>
+                    <span class="nav-label">Assignments</span>
+                </button>
+                <button class="nav-item" data-target="notifications-screen" aria-label="Notifications">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg>
+                    <span class="nav-label">Alerts</span>
+                </button>
+                <button class="nav-item" data-target="profile-screen" aria-label="Profile">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+                    <span class="nav-label">Profile</span>
+                </button>
+            </nav>
+        </div>
+        
+        <div id="modal-container">
+            <div class="modal" id="timetable-modal">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="timetable-modal-title">Subject Details</h3>
+                    <button class="modal-close-btn" data-modal-id="timetable-modal" aria-label="Close modal">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                    </button>
+                </div>
+                <div class="modal-content" id="timetable-modal-details">
+                    </div>
+                <button class="btn btn-primary modal-close-btn" data-modal-id="timetable-modal">Close</button>
+            </div>
+            
+            <div class="modal" id="note-modal">
+                <div class="modal-header">
+                    <h3 class="modal-title">Add Quick Note</h3>
+                    <button class="modal-close-btn" data-modal-id="note-modal" aria-label="Close modal">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                    </button>
+                </div>
+                <div class="modal-content">
+                    <textarea placeholder="Type your note here..."></textarea>
+                </div>
+                <button class="btn btn-primary modal-close-btn" data-modal-id="note-modal">Save Note</button>
+            </div>
+            
+            <div class="modal" id="upload-modal">
+                <div class="modal-header">
+                    <h3 class="modal-title">Upload Assignment</h3>
+                    <button class="modal-close-btn" data-modal-id="upload-modal" aria-label="Close modal">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                    </button>
+                </div>
+                <div class="modal-content">
+                    <p>This is a prototype. A file picker would open here.</p>
+                </div>
+                <button class="btn btn-secondary modal-close-btn" data-modal-id="upload-modal">Cancel</button>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // --- App Logic (Vanilla JS) ---
+
+        // --- DUMMY DATA (B.Ed. Focused) ---
+        const VISITOR_COURSES = [
+            { id: 1, name: 'Bachelor of Education (B.Ed.)', duration: '2 Years', eligibility: 'Graduate', intake: 100 },
+            { id: 2, name: 'Diploma in Elementary Education (D.El.Ed.)', duration: '2 Years', eligibility: '10+2', intake: 50 },
+        ];
+        
+        const VISITOR_FACULTY = [
+            { id: 1, name: 'Dr. Evelyn Reed', designation: 'Principal', subject: 'Education Philosophy' },
+            { id: 2, name: 'Prof. Alan Chen', designation: 'Asst. Professor', subject: 'Contemporary India' },
+            { id: 3, name: 'Dr. Sarah Jenkins', designation: 'Asst. Professor', subject: 'Learning & Teaching' },
+            { id: 4, name: 'Prof. Marcus Cole', designation: 'Asst. Professor', subject: 'Pedagogy of Science' },
+        ];
+
+        const STUDENT_TIMETABLE = [
+            { id: 1, time: '09:00 - 10:00', subject: 'Childhood & Growing Up', prof: 'Dr. Evelyn Reed', room: 'A-101', color: '#1E88E5' },
+            { id: 2, time: '10:00 - 11:00', subject: 'Contemporary India & Education', prof: 'Dr. Alan Chen', room: 'C-205', color: '#00C853' },
+            { id: 3, time: '11:00 - 12:00', subject: 'Learning and Teaching', prof: 'Prof. Sarah Jenkins', room: 'B-102', color: '#FFA726' },
+            { id: 4, time: '12:00 - 13:00', subject: 'Lunch Break', prof: '', room: 'Cafeteria', color: '#78909C' },
+            { id: 5, time: '13:00 - 14:00', subject: 'Pedagogy of English', prof: 'Dr. Marcus Cole', room: 'B-110', color: '#AB47BC' },
+            { id: 6, time: '14:00 - 16:00', subject: 'School Internship Prep', prof: 'Prof. Sarah Jenkins', room: 'Hall-1', color: '#FFA726' },
+        ];
+
+        const STUDENT_ASSIGNMENTS = [
+            { id: 1, subject: 'Learning and Teaching', title: 'Lesson Plan Portfolio', due: '2025-11-10', status: 'pending', color: '#FFA726' },
+            { id: 2, subject: 'Childhood & Growing Up', title: 'Case Study of a Learner', due: '2025-11-08', status: 'pending', color: '#1E88E5' },
+            { id: 3, subject: 'Pedagogy of English', title: 'Micro-teaching Report', due: '2025-11-12', status: 'pending', color: '#AB47BC' },
+            { id: 4, subject: 'Contemporary India', title: 'Essay on RTE Act', due: '2025-11-03', status: 'submitted', color: '#00C853' },
+        ];
+
+        const STUDENT_SUBJECTS_ATTENDANCE = [
+            { id: 1, subject: 'Childhood & Growing Up', color: '#1E88E5' },
+            { id: 2, subject: 'Contemporary India & Education', color: '#00C853' },
+            { id: 3, subject: 'Learning and Teaching', color: '#FFA726' },
+            { id: 4, subject: 'Pedagogy of English', color: '#AB47BC' },
+            { id: 5, subject: 'Gender, School & Society', color: '#E53935' },
+        ];
+        
+        let STUDENT_NOTIFICATIONS = [
+            { id: 1, title: 'Exam Schedule Updated', message: 'The mid-term exam schedule for 4th semester has been updated. Check the portal.'},
+            { id: 2, title: 'Holiday Declared', message: 'The college will remain closed on 2025-11-06 on account of...'},
+            { id: 3, title: 'Fee Payment Due', message: 'The last date for semester fee payment is 2025-11-15.'},
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- STATE & STORAGE ---
+            let appState = {
+                theme: 'light',
+                loggedIn: false,
+                onboardingComplete: false, // NEW: Onboarding state
+                currentSlide: 0,           // NEW: Current slide index
+                attendance: {},
+                assignments: {},
+                dismissedNotifications: []
+            };
+            
+            const STORAGE_KEY = 'taviteApp';
+
+            function loadState() {
+                const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (savedState) {
+                    appState = { ...appState, ...savedState };
+                } else {
+                    // Init default student states if first load
+                    appState.attendance = initAttendanceState();
+                    appState.assignments = initAssignmentsState();
+                    appState.dismissedNotifications = [];
+                    appState.onboardingComplete = false;
+                    appState.currentSlide = 0;
+                }
+            }
+
+            function saveState() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            }
+            
+            function initAttendanceState() {
+                const initialState = {};
+                STUDENT_SUBJECTS_ATTENDANCE.forEach(sub => {
+                    initialState[sub.id] = null; // null, 'p', 'a'
+                });
+                return initialState;
+            }
+            
+            function initAssignmentsState() {
+                const initialState = {};
+                STUDENT_ASSIGNMENTS.forEach(asm => {
+                    initialState[asm.id] = asm.status;
+                });
+                return initialState;
+            }
+
+            // --- DOM SELECTORS ---
+            const splashScreen = document.getElementById('splash-screen');
+            const loginScreen = document.getElementById('login-screen');
+            
+            // NEW: Onboarding
+            const onboardingScreen = document.getElementById('onboarding-screen');
+            const skipOnboardingBtn = document.getElementById('skip-onboarding-btn');
+            const nextOnboardingBtn = document.getElementById('next-onboarding-btn');
+            const onboardingCarousel = document.getElementById('onboarding-carousel');
+            const onboardingDots = document.getElementById('onboarding-dots');
+            const onboardingSlides = document.querySelectorAll('.onboarding-slide');
+            const NUM_SLIDES = onboardingSlides.length;
+
+            // Modules
+            const visitorModule = document.getElementById('visitor-module');
+            const studentModule = document.getElementById('student-module');
+            
+            // Theme Toggles
+            const visitorThemeToggle = document.getElementById('theme-checkbox-visitor');
+            const studentThemeToggle = document.getElementById('theme-checkbox-student');
+
+            // Visitor
+            const visitorLoginBtn = document.getElementById('visitor-login-btn');
+            const visitorContent = document.getElementById('visitor-content');
+            const visitorScreens = visitorContent.querySelectorAll('.visitor-screen');
+            const visitorNavItems = document.querySelectorAll('#visitor-bottom-nav .nav-item');
+            const coursesList = document.getElementById('courses-list');
+            const facultyList = document.getElementById('faculty-list');
+            
+            // Login
+            const loginBtn = document.getElementById('login-btn');
+            const guestBtn = document.getElementById('guest-btn');
+
+            // Student
+            const studentHeaderTitle = document.getElementById('student-header-title');
+            const studentContent = document.getElementById('student-content');
+            const studentScreens = studentContent.querySelectorAll('.student-screen');
+            const studentNavItems = document.querySelectorAll('#student-bottom-nav .nav-item');
+            const fab = document.getElementById('fab');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            // Student Content Lists
+            const dashboardAttendance = document.getElementById('dashboard-attendance');
+            const dashboardAssignments = document.getElementById('dashboard-assignments');
+            const dashboardTimetable = document.getElementById('dashboard-timetable');
+            const timetableList = document.getElementById('timetable-list');
+            const assignmentsList = document.getElementById('assignments-list');
+            const attendanceList = document.getElementById('attendance-list');
+            const notificationsList = document.getElementById('notifications-list');
+            
+            // Modals
+            const modalContainer = document.getElementById('modal-container');
+            const modals = document.querySelectorAll('.modal');
+            const modalCloseBtns = document.querySelectorAll('.modal-close-btn');
+            const timetableModalTitle = document.getElementById('timetable-modal-title');
+            const timetableModalDetails = document.getElementById('timetable-modal-details');
+
+            // --- FUNCTIONS ---
+
+            // --- NEW: ONBOARDING FUNCTIONS ---
+            function finishOnboarding() {
+                appState.onboardingComplete = true;
+                saveState();
+                onboardingScreen.classList.remove('active');
+                
+                // Continue the app flow based on loggedIn status
+                showModule(appState.loggedIn ? 'student' : 'visitor');
+                if(appState.loggedIn) showStudentScreen('dashboard-screen');
+                else showVisitorScreen('visitor-home-screen');
+            }
+
+            function updateSlide(direction) {
+                appState.currentSlide += direction;
+
+                if (appState.currentSlide >= NUM_SLIDES) {
+                    finishOnboarding();
+                    return;
+                }
+                
+                if (appState.currentSlide < 0) {
+                    appState.currentSlide = 0;
+                    return;
+                }
+
+                // Move the carousel
+                onboardingCarousel.style.transform = `translateX(-${appState.currentSlide * (100 / NUM_SLIDES)}%)`;
+
+                // Update dots
+                onboardingDots.querySelectorAll('.onboarding-dot').forEach((dot, index) => {
+                    dot.classList.toggle('active', index === appState.currentSlide);
+                });
+
+                // Update button text
+                nextOnboardingBtn.textContent = appState.currentSlide === NUM_SLIDES - 1 ? 'Get Started' : 'Next';
+                
+                saveState();
+            }
+
+            function renderOnboardingDots() {
+                onboardingDots.innerHTML = '';
+                for (let i = 0; i < NUM_SLIDES; i++) {
+                    const dot = document.createElement('div');
+                    dot.className = `onboarding-dot ${i === appState.currentSlide ? 'active' : ''}`;
+                    dot.addEventListener('click', () => {
+                        appState.currentSlide = i;
+                        updateSlide(0); // Update but don't increment slide counter
+                    });
+                    onboardingDots.appendChild(dot);
+                }
+            }
+            
+            /**
+             * Initializes the application
+             */
+            function initApp() {
+                // 1. Load state from localStorage
+                loadState();
+                
+                // 2. Set theme
+                applyTheme();
+                
+                // 3. Render all dynamic content
+                renderAll();
+                
+                // 4. Add all event listeners
+                addEventListeners();
+                
+                // 5. Handle Splash Screen transition
+                setTimeout(() => {
+                    splashScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        splashScreen.style.display = 'none';
+
+                        // Decide whether to show Onboarding
+                        if (!appState.onboardingComplete) {
+                            onboardingScreen.classList.add('active');
+                            renderOnboardingDots();
+                            updateSlide(0);
+                        } else {
+                            // Resume original flow: show correct module
+                            showModule(appState.loggedIn ? 'student' : 'visitor');
+                            if(appState.loggedIn) showStudentScreen('dashboard-screen');
+                            else showVisitorScreen('visitor-home-screen');
+                        }
+                        
+                    }, 500);
+                }, 2000);
+            }
+            
+            /**
+             * Adds all global event listeners
+             */
+            function addEventListeners() {
+                // Theme Toggles
+                visitorThemeToggle.addEventListener('change', toggleTheme);
+                studentThemeToggle.addEventListener('change', toggleTheme);
+                
+                // NEW: Onboarding Listeners
+                skipOnboardingBtn.addEventListener('click', finishOnboarding);
+                nextOnboardingBtn.addEventListener('click', () => updateSlide(1));
+
+                // Login/Logout Flow
+                visitorLoginBtn.addEventListener('click', showLoginScreen);
+                guestBtn.addEventListener('click', hideLoginScreen);
+                loginBtn.addEventListener('click', handleLogin);
+                logoutBtn.addEventListener('click', handleLogout);
+                
+                // Visitor Navigation
+                visitorNavItems.forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const targetId = e.currentTarget.dataset.target;
+                        if(targetId) showVisitorScreen(targetId);
+                    });
+                });
+                
+                // Visitor Quick Links Navigation
+                visitorModule.querySelectorAll('.quick-link-card').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const targetId = e.currentTarget.dataset.target;
+                        if(targetId) showVisitorScreen(targetId);
+                    });
+                });
+
+                // Student Navigation
+                studentNavItems.forEach(item => {
+                    item.addEventListener('click', () => {
+                        const targetId = item.dataset.target;
+                        showStudentScreen(targetId);
+                    });
+                });
+                
+                // Student Dashboard Cards
+                studentModule.querySelectorAll('.dashboard-card').forEach(card => {
+                    card.addEventListener('click', () => showStudentScreen(card.dataset.target));
+                });
+                
+                // FAB
+                fab.addEventListener('click', () => showModal('note-modal'));
+                
+                // Modals
+                modalCloseBtns.forEach(btn => {
+                    btn.addEventListener('click', () => hideModal(btn.dataset.modalId));
+                });
+                modalContainer.addEventListener('click', (e) => {
+                    if (e.target === modalContainer) hideModal();
+                });
+                
+                // Ripple Effect
+                document.querySelectorAll('.btn, .dashboard-card, .list-item, .nav-item, .faculty-card, .quick-link-card, .onboarding-dot').forEach(el => {
+                    el.addEventListener('click', createRipple);
+                });
+            }
+
+            // --- THEME & MODULE ---
+            
+            function applyTheme() {
+                if (appState.theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                    visitorThemeToggle.checked = true;
+                    studentThemeToggle.checked = true;
+                } else {
+                    document.body.classList.remove('dark-theme');
+                    visitorThemeToggle.checked = false;
+                    studentThemeToggle.checked = false;
+                }
+            }
+
+            function toggleTheme() {
+                appState.theme = (appState.theme === 'light' ? 'dark' : 'light');
+                applyTheme();
+                saveState();
+            }
+            
+            function showModule(moduleId) {
+                visitorModule.classList.toggle('active', moduleId === 'visitor');
+                studentModule.classList.toggle('active', moduleId === 'student');
+            }
+            
+            // --- LOGIN / LOGOUT ---
+            
+            function showLoginScreen() {
+                loginScreen.classList.add('active');
+            }
+            
+            function hideLoginScreen() {
+                loginScreen.classList.remove('active');
+            }
+            
+            function handleLogin() {
+                // Fake login success
+                appState.loggedIn = true;
+                // If login happens before onboarding, complete onboarding automatically
+                if (!appState.onboardingComplete) {
+                    appState.onboardingComplete = true;
+                    onboardingScreen.classList.remove('active');
+                }
+                saveState();
+                showModule('student');
+                showStudentScreen('dashboard-screen'); // Start at dashboard
+                hideLoginScreen();
+            }
+            
+            function handleLogout() {
+                // Clear student-specific data, but keep theme
+                appState.loggedIn = false;
+                appState.attendance = initAttendanceState();
+                appState.assignments = initAssignmentsState();
+                appState.dismissedNotifications = [];
+                saveState();
+                
+                showModule('visitor');
+                showVisitorScreen('visitor-home-screen'); // Start at visitor home
+            }
+
+            // --- NAVIGATION ---
+            
+            function showVisitorScreen(screenId) {
+                visitorScreens.forEach(screen => screen.classList.remove('active'));
+                const targetScreen = document.getElementById(screenId);
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                }
+                // Update active nav item
+                visitorNavItems.forEach(item => {
+                    item.classList.toggle('active', item.dataset.target === screenId);
+                });
+                visitorContent.scrollTop = 0; // Scroll to top on nav
+            }
+            
+            function showStudentScreen(screenId) {
+                if (!screenId) return;
+
+                studentScreens.forEach(screen => screen.classList.remove('active'));
+                
+                const targetScreen = document.getElementById(screenId);
+                if (targetScreen) {
+                    targetScreen.classList.add('active');
+                    
+                    // Update header title
+                    studentHeaderTitle.textContent = targetScreen.dataset.title;
+                    
+                    // Update active nav item
+                    studentNavItems.forEach(item => {
+                        item.classList.toggle('active', item.dataset.target === screenId);
+                    });
+                    
+                    // Show/Hide FAB
+                    fab.classList.toggle('hidden', screenId !== 'dashboard-screen');
+                }
+                studentContent.scrollTop = 0; // Scroll to top
+            }
+
+            // --- MODALS ---
+            
+            function showModal(modalId) {
+                const targetModal = document.getElementById(modalId);
+                if (targetModal) {
+                    modalContainer.classList.add('active');
+                    targetModal.style.display = 'block';
+                }
+            }
+
+            function hideModal(modalId) {
+                if (modalId) {
+                    const targetModal = document.getElementById(modalId);
+                    if (targetModal) targetModal.style.display = 'none';
+                } else {
+                    modals.forEach(modal => modal.style.display = 'none');
+                }
+                modalContainer.classList.remove('active');
+            }
+
+            // --- RIPPLE ---
+            function createRipple(event) {
+                const el = event.currentTarget;
+                const circle = document.createElement("span");
+                const diameter = Math.max(el.clientWidth, el.clientHeight);
+                const radius = diameter / 2;
+                
+                circle.style.width = circle.style.height = `${diameter}px`;
+                const rect = el.getBoundingClientRect();
+                circle.style.left = `${event.clientX - rect.left - radius}px`;
+                circle.style.top = `${event.clientY - rect.top - radius}px`;
+                circle.classList.add("ripple");
+                
+                const ripple = el.getElementsByClassName("ripple")[0];
+                if (ripple) ripple.remove();
+                
+                el.appendChild(circle);
+            }
+
+            // --- RENDERERS ---
+            
+            /** Renders all content */
+            function renderAll() {
+                // Visitor
+                renderCourses();
+                renderFaculty();
+                
+                // Student
+                renderStudentDashboard();
+                renderStudentTimetable();
+                renderStudentAssignments();
+                renderStudentAttendance();
+                renderStudentNotifications();
+            }
+
+            // Visitor Renderers
+            function renderCourses() {
+                coursesList.innerHTML = '';
+                VISITOR_COURSES.forEach(course => {
+                    const card = document.createElement('div');
+                    card.className = 'course-card';
+                    card.innerHTML = `
+                        <h3>${course.name}</h3>
+                        <div class="course-info">
+                            <div>
+                                <div class="info-label">Duration</div>
+                                <div class="info-value">${course.duration}</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Eligibility</div>
+                                <div class="info-value">${course.eligibility}</div>
+                            </div>
+                            <div>
+                                <div class="info-label">Intake</div>
+                                <div class="info-value">${course.intake}</div>
+                            </div>
+                        </div>
+                    `;
+                    coursesList.appendChild(card);
+                });
+            }
+            
+            function renderFaculty() {
+                facultyList.innerHTML = '';
+                VISITOR_FACULTY.forEach(prof => {
+                    const card = document.createElement('div');
+                    card.className = 'faculty-card';
+                    card.innerHTML = `
+                        <div class="faculty-pic">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+                        </div>
+                        <h3>${prof.name}</h3>
+                        <p>${prof.designation}</p>
+                        <p style="font-size: 0.8rem; color: var(--brand-primary);">${prof.subject}</p>
+                    `;
+                    facultyList.appendChild(card);
+                });
+            }
+
+            // Student Renderers
+            function renderStudentDashboard() {
+                // Attendance
+                const attended = Object.values(appState.attendance).filter(s => s === 'p').length;
+                const totalMarked = Object.values(appState.attendance).filter(s => s !== null).length;
+                const attendancePercent = totalMarked === 0 ? 'N/A' : `${Math.round((attended / totalMarked) * 100)}%`;
+                dashboardAttendance.textContent = attendancePercent;
+                
+                // Assignments
+                const pendingCount = Object.values(appState.assignments).filter(s => s === 'pending').length;
+                dashboardAssignments.textContent = pendingCount;
+                
+                // Timetable (just first 2)
+                const todayClasses = STUDENT_TIMETABLE.filter(c => c.prof !== '');
+                if (todayClasses.length > 1) {
+                    dashboardTimetable.innerHTML = `${todayClasses[0].time.split(' - ')[0]} - ${todayClasses[0].subject}<br>${todayClasses[2].time.split(' - ')[0]} - ${todayClasses[2].subject}`;
+                } else if (todayClasses.length === 1) {
+                    dashboardTimetable.innerHTML = `${todayClasses[0].time.split(' - ')[0]} - ${todayClasses[0].subject}`;
+                } else {
+                    dashboardTimetable.innerHTML = 'No classes today.';
+                }
+            }
+
+            function renderStudentTimetable() {
+                timetableList.innerHTML = '';
+                STUDENT_TIMETABLE.forEach(item => {
+                    const shortName = item.subject.split(' ').map(s => s[0]).join('').substring(0, 2);
+                    const li = document.createElement('div');
+                    li.className = 'list-item';
+                    li.innerHTML = `
+                        <div class="list-item-icon" style="background-color: ${item.color};">
+                            ${item.prof ? shortName : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M19 5v14H5V5h14m0-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 3h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2zm4-8h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2z"></path></svg>'}
+                        </div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${item.subject}</div>
+                            <div class="list-item-subtitle">${item.prof ? item.prof : 'Break'}</div>
+                        </div>
+                        <div class="list-item-action">
+                            <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.9rem;">${item.time}</span>
+                        </div>
+                    `;
+                    // Add click listener for modal
+                    if(item.prof) {
+                        li.addEventListener('click', () => {
+                            timetableModalTitle.textContent = item.subject;
+                            timetableModalDetails.innerHTML = `
+                                <div class="detail-item"><div class="detail-label">Time</div><div class="detail-value">${item.time}</div></div>
+                                <div class="detail-item"><div class="detail-label">Professor</div><div class="detail-value">${item.prof}</div></div>
+                                <div class="detail-item"><div class="detail-label">Room</div><div class="detail-value">${item.room}</div></div>
+                            `;
+                            showModal('timetable-modal');
+                        });
+                    }
+                    timetableList.appendChild(li);
+                });
+            }
+            
+            function renderStudentAssignments() {
+                assignmentsList.innerHTML = '';
+                STUDENT_ASSIGNMENTS.forEach(item => {
+                    const status = appState.assignments[item.id] || 'pending';
+                    const li = document.createElement('div');
+                    li.className = 'list-item';
+                    li.style.cursor = 'default';
+                    li.innerHTML = `
+                        <div class="list-item-icon" style="background-color: ${item.color};">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"></path></svg>
+                        </div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${item.title}</div>
+                            <div class="list-item-subtitle">Due: ${item.due}</div>
+                        </div>
+                        <div class="list-item-action">
+                            ${status === 'pending' ? 
+                                `<button class="btn btn-secondary upload-btn btn-sm" data-id="${item.id}" aria-label="Upload assignment">Upload</button>` :
+                                `<span class="status-badge submitted">Submitted</span>`
+                            }
+                        </div>
+                    `;
+                    assignmentsList.appendChild(li);
+                });
+                
+                // Add listeners for upload and status change
+                assignmentsList.querySelectorAll('.upload-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        showModal('upload-modal');
+                        const id = e.target.dataset.id;
+                        
+                        // Simulate upload delay, then update status
+                        setTimeout(() => {
+                            appState.assignments[id] = 'submitted';
+                            saveState();
+                            renderStudentAssignments();
+                            renderStudentDashboard();
+                        }, 500); 
+                    });
+                });
+            }
+            
+            function renderStudentAttendance() {
+                attendanceList.innerHTML = '';
+                STUDENT_SUBJECTS_ATTENDANCE.forEach(item => {
+                    const status = appState.attendance[item.id];
+                    const li = document.createElement('div');
+                    li.className = 'list-item';
+                    li.style.cursor = 'default';
+                    li.innerHTML = `
+                        <div class="list-item-icon" style="background-color: ${item.color};">
+                            ${item.subject.split(' ').map(s => s[0]).join('').substring(0, 2)}
+                        </div>
+                        <div class="list-item-content">
+                            <div class="list-item-title">${item.subject}</div>
+                        </div>
+                        <div class="list-item-action attendance-toggle" data-id="${item.id}">
+                            <button class="toggle-btn present ${status === 'p' ? 'active' : ''}" data-status="p" aria-label="Mark Present">P</button>
+                            <button class="toggle-btn absent ${status === 'a' ? 'active' : ''}" data-status="a" aria-label="Mark Absent">A</button>
+                        </div>
+                    `;
+                    attendanceList.appendChild(li);
+                });
+                
+                // Add listeners for toggles
+                attendanceList.querySelectorAll('.attendance-toggle').forEach(toggle => {
+                    toggle.addEventListener('click', (e) => {
+                        if (e.target.classList.contains('toggle-btn')) {
+                            const id = toggle.dataset.id;
+                            const newStatus = e.target.dataset.status;
+                            const currentStatus = appState.attendance[id];
+                            
+                            appState.attendance[id] = (currentStatus === newStatus) ? null : newStatus;
+                            
+                            saveState();
+                            renderStudentAttendance(); // Re-render this list
+                            renderStudentDashboard(); // Re-render dashboard
+                        }
+                    });
+                });
+            }
+
+            function renderStudentNotifications() {
+                notificationsList.innerHTML = '';
+                
+                const activeNotifications = STUDENT_NOTIFICATIONS.filter(
+                    item => !appState.dismissedNotifications.includes(item.id)
+                );
+
+                if (activeNotifications.length === 0) {
+                    notificationsList.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">No new notifications.</p>';
+                    return;
+                }
+                
+                activeNotifications.forEach((item) => {
+                    const li = document.createElement('div');
+                    li.className = 'list-item';
+                    li.style.cursor = 'default';
+                    li.innerHTML = `
+                        <div class="list-item-icon" style="background-color: var(--brand-primary);">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"></path></svg>
+                        </div>
+                        <div class="list-item-content" style="white-space: normal;">
+                            <div class="list-item-title">${item.title}</div>
+                            <div class="list-item-subtitle" style="white-space: normal;">${item.message}</div>
+                        </div>
+                        <div class="list-item-action">
+                            <button class="dismiss-btn" data-id="${item.id}" aria-label="Dismiss notification">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                            </button>
+                        </div>
+                    `;
+                    notificationsList.appendChild(li);
+                });
+                
+                // Add listeners for dismiss btns
+                notificationsList.querySelectorAll('.dismiss-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        if (!appState.dismissedNotifications.includes(id)) {
+                            appState.dismissedNotifications.push(id);
+                        }
+                        saveState();
+                        renderStudentNotifications(); // Re-render
+                    });
+                });
+            }
+
+            // --- START THE APP ---
+            initApp();
+        });
+    </script>
+</body>
+</html>
